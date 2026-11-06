@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Fulan Mahasiswa',
                 'password' => bcrypt('password'),
-                'role' => 'user',
+                'role' => 'mahasiswa',
             ]
         );
     }
