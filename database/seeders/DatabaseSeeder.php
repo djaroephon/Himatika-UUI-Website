@@ -12,20 +12,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Admin HIMATIKA
-        User::factory()->create([
-            'name' => 'Ketua HIMATIKA',
-            'email' => 'admin@himatika.test',
-            'password' => bcrypt('password'),
-            'role' => 'super_admin',
-        ]);
+        // 1. Akun Super Admin HIMATIKA
+        User::updateOrCreate(
+            ['email' => 'admin@himatika.test'],
+            [
+                'name' => 'Ketua HIMATIKA',
+                'password' => bcrypt('password'),
+                'role' => 'super_admin',
+            ]
+        );
 
         // 2. Akun Mahasiswa Biasa
-        User::factory()->create([
-            'name' => 'Fulan Mahasiswa',
-            'email' => 'mahasiswa@himatika.test',
-            'password' => bcrypt('password'),
-            'role' => 'mahasiswa',
-        ]);
+        User::updateOrCreate(
+            ['email' => 'mahasiswa@himatika.test'],
+            [
+                'name' => 'Fulan Mahasiswa',
+                'password' => bcrypt('password'),
+                'role' => 'user',
+            ]
+        );
     }
 }
