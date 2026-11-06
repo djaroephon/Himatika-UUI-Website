@@ -11,9 +11,9 @@ class Gallery extends Model
 
     protected $fillable = [
         'title',
-        'image_path',
         'activity_name',
         'activity_date',
+        'image_path',
         'uploaded_by',
     ];
 

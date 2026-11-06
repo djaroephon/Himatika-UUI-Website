@@ -124,7 +124,6 @@ onMounted(() => {
                     <Link v-if="user" :href="route('dashboard')" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Ke Dashboard</Link>
                     <template v-else>
                         <Link v-if="canLogin" :href="route('login')" class="rounded-lg px-4 py-2 text-sm font-medium text-gray-300 hover:text-white">Masuk</Link>
-                        <Link v-if="canRegister" :href="route('register')" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Daftar</Link>
                     </template>
                 </div>
             </div>

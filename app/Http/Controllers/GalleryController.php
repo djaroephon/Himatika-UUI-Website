@@ -37,6 +37,7 @@ class GalleryController extends Controller
             'activity_name' => $validated['activity_name'],
             'activity_date' => $validated['activity_date'],
             'image_path' => $imagePath,
+            'uploaded_by' => auth()->id(), // <--- CUKUP TAMBAHIN BARIS INI LEK!
         ]);
 
         return redirect()->route('admin.galleries.index')->with('message', 'Foto berhasil diunggah!');
