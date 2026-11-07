@@ -11,34 +11,40 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 // ==================================================
-// HALAMAN AWAL (SEBELUM LOGIN)
+// HALAMAN AWAL (PUBLIC / SEBELUM LOGIN)
 // ==================================================
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+// Pertama kali buka domain '/', nampilin halaman Welcome 3D/Cyber
+// Ubah nama rutenya jadi 'landing'
+Route::get('/', [LandingPageController::class, 'index'])->name('landing');
 
 // ==================================================
 // HALAMAN UTAMA & DASHBOARD (SESUDAH LOGIN)
 // ==================================================
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/home', [LandingPageController::class, 'index'])->name('landing');
+    
+    // Halaman Dashboard Utama
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');
     })->name('dashboard');
+
 });
 
 // ==================================================
 // FITUR MAHASISWA
 // ==================================================
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Community Feed
     Route::get('/feed', [PostController::class, 'index'])->name('feed.index');
     Route::post('/feed', [PostController::class, 'store'])->name('feed.store');
     Route::post('/feed/{post}/like', [PostController::class, 'toggleLike'])->name('feed.like');
     Route::post('/feed/{post}/comment', [PostController::class, 'storeComment'])->name('feed.comment');
     Route::delete('/feed/{post}', [PostController::class, 'destroy'])->name('feed.destroy');
 
+    // Informasi Rapat
     Route::get('/meetings', [MeetingController::class, 'index'])->name('meetings.index');
     Route::post('/meetings', [MeetingController::class, 'store'])->name('meetings.store');
+
 });
 
 // ==================================================
@@ -48,9 +54,11 @@ Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+
         Route::resource('news', NewsController::class);
         Route::resource('events', EventController::class);
         Route::resource('galleries', GalleryController::class);
+
     });
 
 // ==================================================
