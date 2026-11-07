@@ -9,7 +9,13 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('admin.news.store'));
+    form.post(route('admin.news.store'), {
+        forceFormData: true,
+        onSuccess: () => {
+            // Begitu sukses simpan, langsung otomatis ditendang balik ke halaman index berita!
+            router.visit(route('admin.news.index'));
+        },
+    });
 };
 </script>
 

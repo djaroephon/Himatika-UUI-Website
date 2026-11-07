@@ -9,14 +9,5 @@ class Event extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'title',
-        'slug',
-        'description',
-        'location',
-        'event_date',
-        'banner',
-        'max_participants',
-        'status',
-    ];
+    protected $guarded = ['id']; // Membuka semua field untuk mass assignment
 }

@@ -108,20 +108,33 @@ onMounted(() => {
 
     <div class="min-h-screen bg-gray-900 text-gray-100 selection:bg-indigo-500 selection:text-white">
         <!-- Navbar -->
+        <!-- Navbar -->
         <header class="sticky top-0 z-50 border-b border-gray-800 bg-gray-900/80 backdrop-blur-md">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+                <!-- LOGO HIMATIKA (Sisi Kiri) -->
                 <div class="flex items-center gap-3">
                     <Link :href="route('landing')" class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 font-bold text-white shadow-lg shadow-indigo-500/30">HM</Link>
                     <span class="text-xl font-bold tracking-wide text-white">HIMATIKA</span>
                 </div>
+
+                <!-- MENU NAVIGASI (Tengah) -->
                 <nav class="hidden items-center gap-6 md:flex">
                     <a href="#profil" class="text-sm font-medium text-gray-300 hover:text-indigo-400">Profil</a>
                     <a href="#berita" class="text-sm font-medium text-gray-300 hover:text-indigo-400">Berita</a>
                     <a href="#agenda" class="text-sm font-medium text-gray-300 hover:text-indigo-400">Agenda</a>
                     <a href="#galeri" class="text-sm font-medium text-gray-300 hover:text-indigo-400">Galeri</a>
                 </nav>
+
+                <!-- USER STATUS & DASHBOARD (Sisi Kanan) -->
                 <div class="flex items-center gap-3">
-                    <Link v-if="user" :href="route('dashboard')" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Ke Dashboard</Link>
+                    <template v-if="user">
+                        <span class="text-sm font-semibold text-indigo-400">
+                            Halo, {{ user.name }}!
+                        </span>
+                        <Link :href="route('dashboard')" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">
+                            Ke Dashboard
+                        </Link>
+                    </template>
                     <template v-else>
                         <Link v-if="canLogin" :href="route('login')" class="rounded-lg px-4 py-2 text-sm font-medium text-gray-300 hover:text-white">Masuk</Link>
                     </template>

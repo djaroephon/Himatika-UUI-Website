@@ -9,7 +9,13 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('admin.galleries.store'));
+    form.post(route('admin.galleries.store'), {
+        forceFormData: true,
+        onSuccess: () => {
+            // Begitu sukses simpan, langsung otomatis ditendang balik ke halaman index galeri!
+            router.visit(route('admin.galleries.index'));
+        },
+    });
 };
 </script>
 

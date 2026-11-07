@@ -80,12 +80,23 @@ const user = computed(() => page.props.auth?.user);
                         <p class="mt-1 text-xs text-gray-400">Upload foto dokumentasi kegiatan kampus.</p>
                     </Link>
 
-                    <div class="group rounded-2xl border border-dashed border-gray-700 bg-gray-800/10 p-6 opacity-60">
-                        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-orange-600/20 text-lg font-bold text-orange-400">📢</div>
-                        <h3 class="text-base font-bold text-white">Kelola Event</h3>
-                        <p class="mt-1 text-xs text-gray-400">Menu sedang dalam perbaikan / pengembangan.</p>
+                    <Link 
+                    :href="route('admin.events.index')" 
+                    class="group rounded-2xl border border-gray-800 bg-gray-800/60 p-6 transition hover:border-indigo-500/50 hover:bg-gray-800"
+                >
+                    <div class="flex items-center gap-4">
+                        <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-xl group-hover:bg-indigo-500 group-hover:text-white transition">
+                            <!-- Icon Kalender -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white group-hover:text-indigo-400 transition">Kelola Event</h3>
+                            <p class="text-sm text-gray-400 mt-1">Atur jadwal agenda, workshop, dan kegiatan HIMATIKA.</p>
+                        </div>
                     </div>
-
+                </Link>
                 </div>
             </div>
         </main>

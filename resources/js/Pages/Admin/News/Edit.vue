@@ -15,7 +15,16 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.post(route('admin.news.update', props.news.id));
+    form.transform((data) => ({
+        ...data,
+        _method: 'PUT',
+    })).post(route('admin.news.update', props.news.id), {
+        forceFormData: true,
+        onSuccess: () => {
+            // Begitu sukses update, langsung otomatis balik ke halaman index!
+            router.visit(route('admin.news.index'));
+        },
+    });
 };
 </script>
 
