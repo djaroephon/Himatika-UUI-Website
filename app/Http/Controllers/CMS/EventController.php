@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\CMS;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class EventController extends Controller
 {
@@ -32,9 +32,11 @@ class EventController extends Controller
             'status'      => 'nullable|string|max:50',
         ]);
 
-        // Generate slug otomatis dari title & bersihkan format huruf T tanggal
-        $validated['slug'] = Str::slug($validated['title']);
+        // Auto-generate slug, format tanggal, & sertakan ID pembuat
+        $validated['slug']       = Str::slug($validated['title']);
         $validated['event_date'] = str_replace('T', ' ', $validated['event_date']);
+        $validated['status']     = $validated['status'] ?? 'upcoming';
+        $validated['created_by'] = auth()->id();
 
         Event::create($validated);
 
@@ -58,15 +60,14 @@ class EventController extends Controller
             'status'      => 'nullable|string|max:50',
         ]);
 
-        // Update slug otomatis & format tanggal
-        $validated['slug'] = Str::slug($validated['title']);
+        $validated['slug']       = Str::slug($validated['title']);
         $validated['event_date'] = str_replace('T', ' ', $validated['event_date']);
 
         $event->update($validated);
 
         return redirect()->route('admin.events.index')->with('message', 'Agenda / Event berhasil diperbarui!');
     }
-    
+
     public function destroy(Event $event)
     {
         $event->delete();
