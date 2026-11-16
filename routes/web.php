@@ -3,6 +3,7 @@
 use App\Http\Controllers\CMS\EventController;
 use App\Http\Controllers\CMS\GalleryController;
 use App\Http\Controllers\CMS\NewsController;
+use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\SuperAdminController;
 use Illuminate\Support\Facades\Route;
@@ -11,12 +12,7 @@ use Inertia\Inertia;
 // ==================================================
 // 1. HALAMAN UTAMA / WELCOME PAGE (PUBLIK)
 // ==================================================
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin'    => Route::has('login'),
-        'canRegister' => false,
-    ]);
-})->name('home');
+Route::get('/', [LandingPageController::class, 'index'])->name('home');
 
 // ==================================================
 // 2. DASHBOARD UTAMA

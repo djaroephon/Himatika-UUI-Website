@@ -1,6 +1,5 @@
-
 <script setup>
-import { Head, useForm } from '@inertiajs/vue3'
+import { Head, router, useForm } from '@inertiajs/vue3'
 import {
     ref,
     computed,
@@ -10,10 +9,28 @@ import {
     watch,
 } from 'vue'
 
+const props = defineProps({
+    canLogin: Boolean,
+    canRegister: Boolean,
+    news: {
+        type: Array,
+        default: () => [],
+    },
+    events: {
+        type: Array,
+        default: () => [],
+    },
+    galleries: {
+        type: Array,
+        default: () => [],
+    },
+})
+
 const scrolled = ref(false)
 const galleryOpen = ref(false)
 const selectedImage = ref(null)
 const activeFilter = ref('Semua')
+const activeMemberGroup = ref(null)
 
 const loginOpen = ref(false)
 const loginWrapper = ref(null)
@@ -106,7 +123,7 @@ const handleOutsideLogin = (event) => {
 }
 
 // ==========================================
-// DATA CONTOH - NANTI HUBUNGKAN KE LARAVEL CMS
+// DATA & SINKRONISASI LARAVEL CMS
 // ==========================================
 
 const programs = [
@@ -156,7 +173,7 @@ const divisions = [
     },
 ]
 
-const articles = [
+const defaultArticles = [
     {
         category: 'ORGANISASI',
         title: 'Informasi dan Kabar HIMATIKA',
@@ -176,6 +193,28 @@ const articles = [
         image: '/images/information-3.jpg',
     },
 ]
+
+const articles = computed(() => {
+    if (props.news && props.news.length > 0) {
+        return props.news.map((item) => ({
+            category: item.category ? item.category.toUpperCase() : 'BERITA',
+            title: item.title,
+            date: item.created_at
+                ? new Date(item.created_at).toLocaleDateString('id-ID', {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                  })
+                : 'Berita terbaru',
+            image: item.image
+                ? `/storage/${item.image}`
+                : item.image_path
+                  ? `/storage/${item.image_path}`
+                  : '/images/information-1.jpg',
+        }))
+    }
+    return defaultArticles
+})
 
 const members = [
     {
@@ -243,8 +282,7 @@ const members = [
     },
 ]
 
-
-const events = [
+const defaultEvents = [
     {
         title: 'Program Kerja HIMATIKA',
         status: 'UPCOMING',
@@ -259,7 +297,29 @@ const events = [
     },
 ]
 
-const gallery = [
+const events = computed(() => {
+    if (props.events && props.events.length > 0) {
+        return props.events.map((item) => {
+            const rawDate = item.event_date || item.date || item.start_date
+            return {
+                title: item.title,
+                status: item.status ? item.status.toUpperCase() : 'UPCOMING',
+                date: rawDate
+                    ? new Date(rawDate).toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                      })
+                    : 'Segera hadir',
+                rawDate: rawDate || null,
+                description: item.description || 'Agenda kegiatan HIMATIKA UUI.',
+            }
+        })
+    }
+    return defaultEvents
+})
+
+const defaultGallery = [
     { src: '/images/gallery-1.jpg', category: 'Kegiatan', title: 'Dokumentasi 01' },
     { src: '/images/gallery-2.jpg', category: 'Akademik', title: 'Dokumentasi 02' },
     { src: '/images/gallery-3.jpg', category: 'Organisasi', title: 'Dokumentasi 03' },
@@ -268,12 +328,23 @@ const gallery = [
     { src: '/images/gallery-6.jpg', category: 'Organisasi', title: 'Dokumentasi 06' },
 ]
 
+const gallery = computed(() => {
+    if (props.galleries && props.galleries.length > 0) {
+        return props.galleries.map((item) => ({
+            src: `/storage/${item.image_path}`,
+            category: item.category || 'Kegiatan',
+            title: item.title + (item.activity_name ? ` — ${item.activity_name}` : ''),
+        }))
+    }
+    return defaultGallery
+})
+
 const galleryFilters = ['Semua', 'Kegiatan', 'Akademik', 'Organisasi']
 
 const filteredGallery = computed(() => {
-    if (activeFilter.value === 'Semua') return gallery
+    if (activeFilter.value === 'Semua') return gallery.value
 
-    return gallery.filter(
+    return gallery.value.filter(
         item => item.category === activeFilter.value
     )
 })
@@ -422,12 +493,15 @@ watch(activeFilter, () => {
 // EVENT COUNTDOWN
 // ==========================================
 
-const eventDate = null
+const eventDate = computed(() => {
+    const upcomingWithDate = events.value.find(e => e.rawDate)
+    return upcomingWithDate ? upcomingWithDate.rawDate : null
+})
 
 const updateCountdown = () => {
-    if (!eventDate) return
+    if (!eventDate.value) return
 
-    const distance = new Date(eventDate).getTime() - Date.now()
+    const distance = new Date(eventDate.value).getTime() - Date.now()
 
     if (distance <= 0) {
         countdown.value = {
@@ -499,11 +573,11 @@ onMounted(async () => {
 
     await nextTick()
     observeRevealElements()
-    bindMemberCardCursor() // aktifkan cursor-follow sejak halaman pertama dimuat
+    bindMemberCardCursor()
 
     updateCountdown()
 
-    if (eventDate) {
+    if (eventDate.value) {
         countdownTimer = window.setInterval(updateCountdown, 1000)
     }
 })
@@ -616,102 +690,113 @@ onUnmounted(() => {
                 <!-- LOGIN BUTTON + POPUP -->
                 <div ref="loginWrapper" class="login-wrapper">
                     <button
+                        v-if="$page.props.auth?.user"
                         type="button"
                         class="floating-login"
-                        :class="{ 'login-active': loginOpen }"
-                        :aria-expanded="loginOpen"
-                        aria-controls="login-card"
-                        @click="toggleLogin"
+                        @click="router.visit(route('dashboard'))"
                     >
-                        {{ loginOpen ? 'Tutup Login' : 'Login Anggota' }}
+                        Dashboard
                     </button>
 
-                    <Transition name="login-dropdown">
-                        <div
-                            v-if="loginOpen"
-                            id="login-card"
-                            class="login-card"
+                    <template v-else>
+                        <button
+                            type="button"
+                            class="floating-login"
+                            :class="{ 'login-active': loginOpen }"
+                            :aria-expanded="loginOpen"
+                            aria-controls="login-card"
+                            @click="toggleLogin"
                         >
-                            <div class="login-card-header">
-                                <div class="login-card-brand">
-                                    <img src="/images/logo-uui.png" alt="Logo UUI">
-                                    <img src="/images/logo-himatika.png" alt="Logo HIMATIKA">
+                            {{ loginOpen ? 'Tutup Login' : 'Login Anggota' }}
+                        </button>
+
+                        <Transition name="login-dropdown">
+                            <div
+                                v-if="loginOpen"
+                                id="login-card"
+                                class="login-card"
+                            >
+                                <div class="login-card-header">
+                                    <div class="login-card-brand">
+                                        <img src="/images/logo-uui.png" alt="Logo UUI">
+                                        <img src="/images/logo-himatika.png" alt="Logo HIMATIKA">
+                                    </div>
+
+                                    <span class="login-card-label">MEMBER ACCESS</span>
+                                    <h3>Welcome Back.</h3>
+                                    <p>Masuk ke akun anggota HIMATIKA UUI.</p>
                                 </div>
 
-                                <span class="login-card-label">MEMBER ACCESS</span>
-                                <h3>Welcome Back.</h3>
-                                <p>Masuk ke akun anggota HIMATIKA UUI.</p>
+                                <form @submit.prevent="submitLogin" class="login-form">
+                                    <div class="login-field">
+                                        <label for="login-email">Email Anggota</label>
+
+                                        <input
+                                            id="login-email"
+                                            v-model="loginForm.email"
+                                            type="email"
+                                            placeholder="Masukkan email"
+                                            autocomplete="username"
+                                            required
+                                        >
+
+                                        <span
+                                            v-if="loginForm.errors.email"
+                                            class="login-error"
+                                        >
+                                            {{ loginForm.errors.email }}
+                                        </span>
+                                    </div>
+
+                                    <div class="login-field">
+                                        <label for="login-password">Password</label>
+
+                                        <input
+                                            id="login-password"
+                                            v-model="loginForm.password"
+                                            type="password"
+                                            placeholder="Masukkan password"
+                                            autocomplete="current-password"
+                                            required
+                                        >
+
+                                        <span
+                                            v-if="loginForm.errors.password"
+                                            class="login-error"
+                                        >
+                                            {{ loginForm.errors.password }}
+                                        </span>
+                                    </div>
+
+                                    <label class="login-remember">
+                                        <input
+                                            v-model="loginForm.remember"
+                                            type="checkbox"
+                                        >
+                                        <span>Ingat saya</span>
+                                    </label>
+
+                                    <button
+                                        type="submit"
+                                        class="login-submit"
+                                        :disabled="loginForm.processing"
+                                    >
+                                        <span v-if="loginForm.processing">
+                                            Sedang masuk...
+                                        </span>
+
+                                        <span v-else>
+                                            Masuk ke Akun <span>↗</span>
+                                        </span>
+                                    </button>
+
+                                    <p class="login-card-footer">
+                                        HIMATIKA UUI · MEMBER PORTAL
+                                    </p>
+                                </form>
                             </div>
-
-                            <form @submit.prevent="submitLogin" class="login-form">
-                                <div class="login-field">
-                                    <label for="login-email">Email Anggota</label>
-
-                                    <input
-                                        id="login-email"
-                                        v-model="loginForm.email"
-                                        type="email"
-                                        placeholder="Masukkan email"
-                                        autocomplete="username"
-                                        required
-                                    >
-
-                                    <span
-                                        v-if="loginForm.errors.email"
-                                        class="login-error"
-                                    >
-                                        {{ loginForm.errors.email }}
-                                    </span>
-                                </div>
-
-                                <div class="login-field">
-                                    <label for="login-password">Password</label>
-
-                                    <input
-                                        id="login-password"
-                                        v-model="loginForm.password"
-                                        type="password"
-                                        placeholder="Masukkan password"
-                                        autocomplete="current-password"
-                                        required
-                                    >
-
-                                    <span
-                                        v-if="loginForm.errors.password"
-                                        class="login-error"
-                                    >
-                                        {{ loginForm.errors.password }}
-                                    </span>
-                                </div>
-
-                                <label class="login-remember">
-                                    <input
-                                        v-model="loginForm.remember"
-                                        type="checkbox"
-                                    >
-                                    <span>Ingat saya</span>
-                                </label>
-
-                                <button
-                                    type="submit"
-                                    class="login-submit"
-                                    :disabled="loginForm.processing"
-                                >
-                                    <span v-if="loginForm.processing">
-                                        Sedang masuk...
-                                    </span>
-
-                                    <span v-else>
-                                        Masuk ke Akun <span>↗</span>
-                                    </span>
-                                </button>
-
-                                <p class="login-card-footer">
-                                    HIMATIKA UUI · MEMBER PORTAL
-                                </p>
-                            </form>
-                        </div>
-                    </Transition>
+                        </Transition>
+                    </template>
                 </div>
             </nav>
         </Transition>
