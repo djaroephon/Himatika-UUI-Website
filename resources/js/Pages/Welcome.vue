@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import ToastNotification from '@/Components/ToastNotification.vue';
 
 const props = defineProps({
     divisions: Array,
