@@ -17,4 +17,16 @@ export default defineConfig({
             },
         }),
     ],
+    build: {
+        sourcemap: false,
+        minify: true,
+        cssMinify: true,
+        rollupOptions: {
+            output: {
+                chunkFileNames: 'assets/[hash].js',
+                entryFileNames: 'assets/[hash].js',
+                assetFileNames: 'assets/[hash].[ext]',
+            },
+        },
+    },
 });

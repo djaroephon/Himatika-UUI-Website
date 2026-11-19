@@ -28,7 +28,11 @@ class HandleInertiaRequests extends Middleware
                     'role' => $user->role,
                     'jabatan_detail' => $user->jabatan_detail,
                     'avatar' => $user->avatar,
-                    'division' => $user->division,
+                    'division' => $user->division ? [
+                        'id' => $user->division->id,
+                        'name' => $user->division->name,
+                        'slug' => $user->division->slug,
+                    ] : null,
                     'is_kominfo' => $user->isKominfo(),
                     'must_change_pass' => $user->must_change_pass,
                 ] : null,

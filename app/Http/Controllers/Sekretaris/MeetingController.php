@@ -15,7 +15,10 @@ class MeetingController extends Controller
     public function index(): Response
     {
         return Inertia::render('Sekretaris/Meetings/Index', [
-            'meetings' => Meeting::withCount('attendances')->latest('meeting_date')->get(),
+            'meetings' => Meeting::withCount('attendances')
+                ->select('id', 'title', 'agenda', 'meeting_date', 'location')
+                ->latest('meeting_date')
+                ->get(),
         ]);
     }
 
@@ -41,11 +44,12 @@ class MeetingController extends Controller
         $activeUsers = User::where('role', '!=', 'superadmin')
             ->where('is_active', true)
             ->with('division:id,name')
+            ->select('id', 'division_id', 'name', 'nim')
             ->orderBy('name')
             ->get();
 
         return Inertia::render('Sekretaris/Meetings/Show', [
-            'meeting' => $meeting->load('attendances'),
+            'meeting' => $meeting->load('attendances:id,meeting_id,user_id,status,note'),
             'users' => $activeUsers,
         ]);
     }
