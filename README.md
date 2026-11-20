@@ -1,6 +1,6 @@
 # Portal Web & Sistem Manajemen Organisasi HIMATIKA UUI
 
-Sistem informasi manajemen organisasi dan portal publik resmi Himpunan Mahasiswa Informatika (**HIMATIKA**) Universitas Ubudiyah Indonesia. Dibangun menggunakan **Laravel 13**, **Vue 3**, **Inertia.js**, dan **Tailwind CSS** dengan arsitektur kontrol akses multi-role (RBAC) serta proteksi keamanan berlapis.
+Sistem informasi manajemen organisasi dan portal publik resmi Himpunan Mahasiswa Informatika (**HIMATIKA**) Universitas Ubudiyah Indonesia. Dibangun menggunakan **Laravel 13**, **Vue 3**, **Inertia.js**, dan **Tailwind CSS** dengan arsitektur kontrol akses multi-role (RBAC), optimasi frontend modern, serta proteksi keamanan berlapis.
 
 ---
 
@@ -22,7 +22,7 @@ Sistem informasi manajemen organisasi dan portal publik resmi Himpunan Mahasiswa
 ## Tech Stack
 
 - **Backend:** PHP 8.3+, Laravel 13
-- **Frontend:** Vue 3 (`<script setup>` Composition API), Inertia.js, Tailwind CSS, Vite
+- **Frontend:** Vue 3 (`<script setup>` Composition API), Inertia.js, Tailwind CSS, Vite 8
 - **Database:** MySQL / MariaDB
 - **Authentication & Routing:** Laravel Breeze (Custom NIM Auth) & Ziggy
 
@@ -31,18 +31,19 @@ Sistem informasi manajemen organisasi dan portal publik resmi Himpunan Mahasiswa
 ## Fitur Utama Sistem
 
 ### 1. Portal Publik (Tanpa Login)
-- **Profil & Tentang HIMATIKA:** Informasi visi, misi, dan profil organisasi.
+- **Profil & Tentang HIMATIKA:** Informasi visi, misi, dan profil organisasi dengan navigasi *smooth scroll*.
 - **Struktur Kepengurusan Dinamis:** Menampilkan jajaran BPH dan pengurus aktif per-divisi secara otomatis (akun `superadmin` dan akun non-publik otomatis tersaring).
 - **Berita, Pengumuman & Artikel:** Publikasi informasi terkini himpunan dengan halaman detail.
 - **Agenda & Events:** Daftar kegiatan mendatang maupun yang sedang berlangsung beserta lokasi dan tautan pendaftaran.
 - **Galeri Dokumentasi:** Dokumentasi foto kegiatan himpunan.
 - **Kotak Saran & Aspirasi:** Formulir penyampaian kritik, saran, dan aspirasi mahasiswa yang dilengkapi tampilan balasan resmi dari pengurus.
 
-### 2. Sistem Manajemen Internal (Dashboard Multi-Role)
+### 2. Sistem Manajemen Internal & UX
 - **Manajemen Kepengurusan & Pergantian Periode:** Pengelolaan akun pengurus berbasis NIM oleh Super Admin.
 - **Alur Program Kerja & Approval:** Pengajuan proker oleh Kepala Divisi, persetujuan/revisi oleh Kahim atau Wakahim, hingga pelacakan persentase progres pelaksanaan.
 - **Kesekretariatan & Kebendaharaan Terpadu (Sekben):** Penjadwalan rapat, presensi pengurus, pencatatan notulensi, arsip surat masuk/keluar, buku kas umum, dan tagihan iuran kas bulanan pengurus.
 - **Manajemen Konten Publik (CMS):** Pengelolaan berita, event, galeri, dan tanggapan kotak saran khusus oleh Divisi Kominfo.
+- **Notifikasi Real-time & Halaman Error Kustom:** Dilengkapi komponen pop-up notifikasi (`ToastNotification.vue`) untuk setiap aksi CRUD serta halaman error terpadu (`Error.vue`) untuk status `403`, `404`, `419`, `429`, `500`, dan `503`.
 
 ---
 
@@ -80,16 +81,20 @@ Himatika-UUI-Website/
 │   │   │   └── Wakahim/        # Backup Approval & EvaluationController
 │   │   └── Middleware/
 │   │       ├── EnsurePasswordChanged.php
+│   │       ├── HandleInertiaRequests.php
 │   │       ├── KominfoMiddleware.php
 │   │       ├── RoleMiddleware.php
 │   │       └── SecurityHeadersMiddleware.php
 │   └── Models/                 # User, Division, WorkProgram, Meeting, Finance, dll.
+├── bootstrap/
+│   └── app.php                 # Registrasi middleware alias & handler halaman Error Inertia
 ├── database/
 │   ├── migrations/             # Skema tabel relasional MySQL
 │   └── seeders/                # Seeder 5 master divisi & akun Super Admin awal
 ├── resources/js/
+│   ├── Components/             # ToastNotification.vue & komponen UI reusable
 │   ├── Layouts/                # DashboardLayout.vue (sidebar dinamis per-role) & GuestLayout.vue
-│   └── Pages/                  # Komponen halaman Vue 3 per-role & halaman Welcome
+│   └── Pages/                  # Komponen halaman Vue 3 per-role, Welcome.vue & Error.vue
 └── routes/
     ├── auth.php                # Route login, logout, dan force-change-password
     ├── web.php                 # Route publik & pemanggil file route per-role
@@ -102,7 +107,7 @@ Himatika-UUI-Website/
 
 - **`divisions`**: Master divisi HIMATIKA (`BPH`, `Kominfo`, `Ristek`, `PSDM`, `Humas`).
 - **`users`**: Data pengurus & anggota berbasis `nim`, `role`, `division_id`, status `is_active`, `is_public`, dan flag `must_change_pass`.
-- **`work_programs` & `program_tasks`**: Pengajuan program kerja divisi, status approval, dan pembagian tugas anggota.
+- **`work_programs` & `program_tasks`**: Pengajuan program kerja divisi, status approval, dan pembagian tugas anggota (`user_id`).
 - **`meetings` & `attendances`**: Jadwal rapat, notulensi, dan status presensi pengurus (`hadir`, `izin`, `sakit`, `alfa`).
 - **`documents`**: Arsip surat masuk/keluar, proposal, dan LPJ.
 - **`finances` & `cash_dues`**: Pencatatan arus kas organisasi dan status pembayaran iuran kas bulanan pengurus.
@@ -112,11 +117,12 @@ Himatika-UUI-Website/
 
 ## Fitur Keamanan (Security Hardening)
 
-1. **Autentikasi NIM & Blokir Registrasi Publik:** Route `/register` dihapus dari sistem; akun hanya dapat dibuat oleh Super Admin.
+1. **Autentikasi NIM & Blokir Registrasi Publik:** Route `/register` dihapus dari sistem; seluruh akun diterbitkan oleh Super Admin.
 2. **Forced Initial Password Change:** Setiap akun baru maupun akun hasil reset menggunakan password baku sistem dan wajib mengganti password di `/force-change-password` sebelum dapat mengakses dashboard.
 3. **Anti Brute-Force & Anti-Spam:** Rate limiting login maksimal 5 kali percobaan per menit per kombinasi NIM + IP, serta pembatasan pengiriman aspirasi pada Kotak Saran publik.
 4. **Proteksi Privilege Escalation & IDOR:** Kolom sensitif (`role`, `is_active`, `must_change_pass`, `approved_by`) dikunci dari *mass-assignment* (`$fillable`), serta validasi kepemilikan data di sisi server untuk mencegah modifikasi lintas divisi/pengguna.
-5. **Enkripsi Session & Validasi Upload Ketat:** Enkripsi payload sesi (`SESSION_ENCRYPT=true`), validasi tipe MIME file dokumen/gambar, sanitasi input HTML (`strip_tags`), dan HTTP Security Headers (`X-Frame-Options`, `X-Content-Type-Options`).
+5. **Payload Trimming & Enkripsi Session:** Pemangkasan payload JSON global di `HandleInertiaRequests.php` agar data sensitif tidak terekspos di atribut `data-page`, enkripsi sesi (`SESSION_ENCRYPT=true`), validasi tipe MIME file upload ketat, sanitasi input HTML (`strip_tags`), dan HTTP Security Headers.
+6. **Frontend Production Hardening (Vite 8):** Minifikasi aset produksi tanpa `sourcemap`, pengacakan nama file chunk menggunakan hash (`assets/[hash].js`), serta blokir shortcut inspeksi dan detektor DevTools pada mode `production`.
 
 ---
 
@@ -134,7 +140,7 @@ Pastikan lingkungan lokal (Laragon / XAMPP / Valet) sudah terpasang:
 
 1. **Clone repository dan masuk ke branch `HIMATIKA_FINAL`:**
    ```bash
-   git clone -b HIMATIKA_FINAL https://github.com/djaroephon/Himatika-UUI-Website.git
+   git clone -b HIMATIKA_FINAL [https://github.com/djaroephon/Himatika-UUI-Website.git](https://github.com/djaroephon/Himatika-UUI-Website.git)
    cd Himatika-UUI-Website
    ```
 
@@ -176,7 +182,7 @@ Pastikan lingkungan lokal (Laragon / XAMPP / Valet) sudah terpasang:
    npm run build
    php artisan serve
    ```
-   Buka browser dan akses **`[http://127.0.0.1:8000](http://127.0.0.1:8000)`**.
+   Buka browser dan akses **`http://127.0.0.1:8000`**.
 
 ---
 
