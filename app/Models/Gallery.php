@@ -2,20 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Gallery extends Model
 {
-    use HasFactory;
+    protected $fillable = ['uploaded_by', 'title', 'image_path', 'caption', 'event_date'];
 
-    protected $fillable = [
-        'title',
-        'image_path',
-        'activity_name',
-        'activity_date',
-        'uploaded_by',
-    ];
+    protected function casts(): array
+    {
+        return ['event_date' => 'date'];
+    }
 
     public function uploader()
     {

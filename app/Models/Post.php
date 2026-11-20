@@ -2,32 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
 {
-    use HasFactory;
+    protected $fillable = ['author_id', 'title', 'slug', 'category', 'content', 'thumbnail', 'is_published'];
 
-    protected $fillable = [
-        'user_id',
-        'content',
-        'image_path',
-        'status',
-    ];
-
-    public function user()
+    protected function casts(): array
     {
-        return $this->belongsTo(User::class);
+        return ['is_published' => 'boolean'];
     }
 
-    public function comments()
+    public function author()
     {
-        return $this->hasMany(Comment::class)->latest();
-    }
-
-    public function likes()
-    {
-        return $this->hasMany(Like::class);
+        return $this->belongsTo(User::class, 'author_id');
     }
 }

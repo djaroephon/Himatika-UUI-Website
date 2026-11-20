@@ -7,35 +7,39 @@ use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
-    /**
-     * The root template that is loaded on the first page visit.
-     *
-     * @var string
-     */
     protected $rootView = 'app';
 
-    /**
-     * Determine the current asset version.
-     */
     public function version(Request $request): ?string
     {
         return parent::version($request);
     }
 
-    /**
-     * Define the props that are shared by default.
-     *
-     * @return array<string, mixed>
-     */
     public function share(Request $request): array
     {
+        $user = $request->user()?->loadMissing('division:id,name,slug');
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user ? [
+                    'id' => $user->id,
+                    'nim' => $user->nim,
+                    'name' => $user->name,
+                    'role' => $user->role,
+                    'jabatan_detail' => $user->jabatan_detail,
+                    'avatar' => $user->avatar,
+                    'division' => $user->division ? [
+                        'id' => $user->division->id,
+                        'name' => $user->division->name,
+                        'slug' => $user->division->slug,
+                    ] : null,
+                    'is_kominfo' => $user->isKominfo(),
+                    'must_change_pass' => $user->must_change_pass,
+                ] : null,
             ],
             'flash' => [
-                'message' => fn () => $request->session()->get('message')
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
             ],
         ];
     }

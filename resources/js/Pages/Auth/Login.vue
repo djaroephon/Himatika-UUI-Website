@@ -1,23 +1,8 @@
 <script setup>
-import Checkbox from '@/Components/Checkbox.vue';
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
-defineProps({
-    canResetPassword: {
-        type: Boolean,
-    },
-    status: {
-        type: String,
-    },
-});
-
 const form = useForm({
-    email: '',
+    nim: '',
     password: '',
     remember: false,
 });
@@ -30,71 +15,57 @@ const submit = () => {
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Log in" />
+    <Head title="Login Pengurus HIMATIKA" />
 
-        <div v-if="status" class="mb-4 text-sm font-medium text-green-600">
-            {{ status }}
-        </div>
-
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autofocus
-                    autocomplete="username"
-                />
-
-                <InputError class="mt-2" :message="form.errors.email" />
+    <div class="min-h-screen flex items-center justify-center bg-slate-900 px-4">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+            <div class="mb-6 text-center">
+                <Link :href="route('welcome')" class="text-2xl font-extrabold text-indigo-700">HIMATIKA</Link>
+                <p class="text-sm text-slate-500 mt-1">Login Khusus Pengurus &amp; Anggota Terdaftar</p>
             </div>
 
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+            <form @submit.prevent="submit" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">NIM (Nomor Induk Mahasiswa)</label>
+                    <input
+                        v-model="form.nim"
+                        type="text"
+                        required
+                        autofocus
+                        placeholder="Masukkan NIM Anda"
+                        class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    />
+                    <p v-if="form.errors.nim" class="mt-1 text-xs text-rose-600">{{ form.errors.nim }}</p>
+                </div>
 
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password"
-                    required
-                    autocomplete="current-password"
-                />
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Password</label>
+                    <input
+                        v-model="form.password"
+                        type="password"
+                        required
+                        placeholder="••••••••"
+                        class="mt-1 block w-full rounded-lg border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    />
+                    <p v-if="form.errors.password" class="mt-1 text-xs text-rose-600">{{ form.errors.password }}</p>
+                </div>
 
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
+                <div class="flex items-center justify-between text-xs text-slate-600">
+                    <label class="flex items-center gap-2">
+                        <input v-model="form.remember" type="checkbox" class="rounded border-slate-300 text-indigo-600" />
+                        <span>Ingat sesi saya</span>
+                    </label>
+                    <span>Lupa password? Hubungi Super Admin</span>
+                </div>
 
-            <div class="mt-4 block">
-                <label class="flex items-center">
-                    <Checkbox name="remember" v-model:checked="form.remember" />
-                    <span class="ms-2 text-sm text-gray-600"
-                        >Remember me</span
-                    >
-                </label>
-            </div>
-
-            <div class="mt-4 flex items-center justify-end">
-                <Link
-                    v-if="canResetPassword"
-                    :href="route('password.request')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                >
-                    Forgot your password?
-                </Link>
-
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
+                <button
+                    type="submit"
                     :disabled="form.processing"
+                    class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-sm transition"
                 >
-                    Log in
-                </PrimaryButton>
-            </div>
-        </form>
-    </GuestLayout>
+                    Masuk ke Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
 </template>

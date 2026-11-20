@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'default_reset_password' => env('DEFAULT_RESET_PASSWORD', 'Himatika#2026'),
+
 ];

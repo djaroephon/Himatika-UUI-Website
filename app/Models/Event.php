@@ -2,21 +2,29 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Event extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
+        'division_id',
         'title',
         'slug',
         'description',
-        'location',
         'event_date',
+        'location',
         'banner',
-        'max_participants',
+        'registration_link',
         'status',
     ];
+
+    protected function casts(): array
+    {
+        return ['event_date' => 'datetime'];
+    }
+
+    public function division()
+    {
+        return $this->belongsTo(Division::class);
+    }
 }
