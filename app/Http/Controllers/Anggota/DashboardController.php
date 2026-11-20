@@ -3,44 +3,83 @@
 namespace App\Http\Controllers\Anggota;
 
 use App\Http\Controllers\Controller;
+use App\Models\CashDue;
 use App\Models\Meeting;
+use App\Models\ProgramTask;
+use App\Models\WorkProgram;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $roleOrderSql = "CASE role
-            WHEN 'kahim' THEN 1
-            WHEN 'wakahim' THEN 2
-            WHEN 'sekretaris' THEN 3
-            WHEN 'bendahara' THEN 4
-            WHEN 'kadiv' THEN 5
-            ELSE 6 END";
+        $user = $request->user();
 
-        $divisions = Division::with(['users' => function ($query) use ($roleOrderSql) {
-            $query->where('is_active', true)
-                ->where('is_public', true)
-                ->select('id', 'division_id', 'name', 'nim', 'role', 'jabatan_detail', 'angkatan', 'avatar')
-                ->orderByRaw($roleOrderSql);
-        }])->get();
+        $taskQuery = ProgramTask::with('workProgram:id,title,division_id');
 
-        $coreLeaders = User::where('is_active', true)
-            ->where('is_public', true)
-            ->whereIn('role', ['kahim', 'wakahim', 'sekretaris', 'bendahara'])
-            ->select('id', 'division_id', 'name', 'nim', 'role', 'jabatan_detail', 'angkatan', 'avatar')
-            ->orderByRaw($roleOrderSql)
+        if (Schema::hasColumn('program_tasks', 'user_id')) {
+            $taskQuery->where('user_id', $user->id);
+        } elseif (Schema::hasColumn('program_tasks', 'assigned_to')) {
+            $taskQuery->where('assigned_to', $user->id);
+        } elseif (Schema::hasColumn('program_tasks', 'pic_id')) {
+            $taskQuery->where('pic_id', $user->id);
+        } else {
+            $taskQuery->whereHas('workProgram', function ($q) use ($user) {
+                $q->where('division_id', $user->division_id);
+            });
+        }
+
+        $tasks = $taskQuery->latest()->get();
+
+        $workPrograms = WorkProgram::where('division_id', $user->division_id)
+            ->select('id', 'title', 'status', 'progress', 'target_date')
+            ->latest()
             ->get();
 
-        return Inertia::render('Welcome', [
-            'divisions' => $divisions,
-            'coreLeaders' => $coreLeaders,
-            'posts' => Post::where('is_published', true)->latest()->take(6)->get(),
-            'events' => Event::latest('event_date')->take(6)->get(),
-            'galleries' => Gallery::latest()->take(8)->get(),
-            'answeredSuggestions' => SuggestionBox::whereNotNull('reply')->latest()->take(5)->get(),
+        $cashDues = CashDue::where('user_id', $user->id)
+            ->select('id', 'month', 'year', 'amount', 'status', 'paid_at')
+            ->orderByDesc('year')
+            ->orderByDesc('month')
+            ->get();
+
+        $attendanceTable = (new Meeting)->attendances()->getRelated()->getTable();
+
+        $attendances = Schema::hasTable($attendanceTable)
+            ? DB::table($attendanceTable)
+                ->join('meetings', "{$attendanceTable}.meeting_id", '=', 'meetings.id')
+                ->where("{$attendanceTable}.user_id", $user->id)
+                ->select(
+                    "{$attendanceTable}.id",
+                    "{$attendanceTable}.meeting_id",
+                    "{$attendanceTable}.status",
+                    "{$attendanceTable}.note",
+                    'meetings.title as meeting_title',
+                    'meetings.meeting_date'
+                )
+                ->orderByDesc('meetings.meeting_date')
+                ->get()
+                ->map(fn ($row) => [
+                    'id' => $row->id,
+                    'meeting_id' => $row->meeting_id,
+                    'status' => $row->status,
+                    'note' => $row->note,
+                    'meeting' => [
+                        'id' => $row->meeting_id,
+                        'title' => $row->meeting_title,
+                        'meeting_date' => $row->meeting_date,
+                    ],
+                ])
+            : collect();
+
+        return Inertia::render('Anggota/Dashboard', [
+            'tasks' => $tasks,
+            'workPrograms' => $workPrograms,
+            'cashDues' => $cashDues,
+            'attendances' => $attendances,
         ]);
     }
 }

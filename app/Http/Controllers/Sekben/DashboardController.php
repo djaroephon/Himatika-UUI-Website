@@ -14,14 +14,37 @@ class DashboardController extends Controller
 {
     public function index(): Response
     {
-        $pemasukan = Finance::where('type', 'pemasukan')->sum('amount');
-        $pengeluaran = Finance::where('type', 'pengeluaran')->sum('amount');
+        $totalMeetings = Meeting::count();
+        $totalDocuments = Document::count();
+
+        $income = Finance::where('type', 'income')->sum('amount');
+        $expense = Finance::where('type', 'expense')->sum('amount');
+        $saldoKas = $income - $expense;
+
+        $unpaidDuesCount = CashDue::where('status', 'unpaid')->count();
+        $paidDuesCount = CashDue::where('status', 'paid')->count();
+
+        $recentMeetings = Meeting::withCount('attendances')
+            ->select('id', 'title', 'meeting_date', 'location')
+            ->latest('meeting_date')
+            ->take(4)
+            ->get();
+
+        $recentFinances = Finance::select('id', 'type', 'category', 'amount', 'description', 'transaction_date')
+            ->latest('transaction_date')
+            ->take(4)
+            ->get();
 
         return Inertia::render('Sekben/Dashboard', [
-            'saldo' => $pemasukan - $pengeluaran,
-            'unpaidDuesCount' => CashDue::where('status', 'belum_lunas')->count(),
-            'totalDocuments' => Document::count(),
-            'recentMeetings' => Meeting::latest('meeting_date')->take(5)->get(),
+            'stats' => [
+                'total_meetings' => $totalMeetings,
+                'total_documents' => $totalDocuments,
+                'saldo_kas' => $saldoKas,
+                'unpaid_dues' => $unpaidDuesCount,
+                'paid_dues' => $paidDuesCount,
+            ],
+            'recentMeetings' => $recentMeetings,
+            'recentFinances' => $recentFinances,
         ]);
     }
 }

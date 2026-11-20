@@ -12,13 +12,40 @@ class DashboardController extends Controller
 {
     public function index(): Response
     {
+        $totalActiveUsers = User::where('role', '!=', 'superadmin')
+            ->where('is_active', true)
+            ->count();
+
+        $totalInactiveUsers = User::where('role', '!=', 'superadmin')
+            ->where('is_active', false)
+            ->count();
+
+        $pendingPasswordUsers = User::where('role', '!=', 'superadmin')
+            ->where('must_change_pass', true)
+            ->count();
+
+        $divisions = Division::withCount([
+            'users as active_members_count' => function ($query) {
+                $query->where('role', '!=', 'superadmin')->where('is_active', true);
+            },
+        ])->get(['id', 'name', 'slug']);
+
+        $recentUsers = User::with('division:id,name')
+            ->where('role', '!=', 'superadmin')
+            ->select('id', 'division_id', 'nim', 'name', 'role', 'jabatan_detail', 'is_active', 'must_change_pass', 'created_at')
+            ->latest()
+            ->take(6)
+            ->get();
+
         return Inertia::render('SuperAdmin/Dashboard', [
             'stats' => [
-                'total_users' => User::where('role', '!=', 'superadmin')->count(),
-                'active_users' => User::where('role', '!=', 'superadmin')->where('is_active', true)->count(),
-                'total_divisions' => Division::count(),
-                'pending_password_resets' => User::where('must_change_pass', true)->count(),
+                'active_users' => $totalActiveUsers,
+                'inactive_users' => $totalInactiveUsers,
+                'pending_password' => $pendingPasswordUsers,
+                'total_divisions' => $divisions->count(),
             ],
+            'divisions' => $divisions,
+            'recentUsers' => $recentUsers,
         ]);
     }
 }
