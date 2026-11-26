@@ -63,168 +63,211 @@ const hapusTransaksi = (id) => {
         });
     }
 };
+
+const field =
+    'w-full rounded-xl border border-[#e9cbd9] bg-white px-3.5 py-2.5 text-sm text-[#321321] placeholder:text-[#b59aa9] ' +
+    'transition focus:border-[#a72c5b] focus:outline-none focus:ring-4 focus:ring-[#a72c5b]/15';
+
+const label = 'mb-1.5 block text-xs font-bold text-[#321321]';
+
+const fileField =
+    'w-full cursor-pointer rounded-xl border border-dashed border-[#e3bfd0] bg-white p-2 text-xs text-[#7d6272] ' +
+    'transition hover:border-[#a72c5b] focus:outline-none focus:ring-4 focus:ring-[#a72c5b]/15 ' +
+    'file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#f9e8ef] file:px-3.5 file:py-2 ' +
+    'file:text-xs file:font-bold file:text-[#790d35] hover:file:bg-[#f3d3e1]';
+
+const errorText = 'mt-1.5 text-xs font-medium text-rose-600';
 </script>
 
 <template>
     <Head title="Arus Kas Himpunan" />
 
     <DashboardLayout>
-        <div class="space-y-6">
+        <div class="space-y-8">
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-900">
-                    Catatan Pemasukan & Pengeluaran Himpunan
+                <h1 class="text-xl font-extrabold tracking-tight text-[#321321] sm:text-2xl">
+                    Catatan Pemasukan &amp; Pengeluaran Himpunan
                 </h1>
-                <p class="text-sm text-slate-500 mt-1">
+                <p class="mt-1 text-sm text-[#7d6272]">
                     Kelola buku kas umum HIMATIKA secara transparan dan terarsip.
                 </p>
+                <div class="mt-4 h-[3px] w-14 rounded-full bg-gradient-to-r from-[#790d35] to-[#e7a9c3]"></div>
             </div>
 
             <!-- Ringkasan Saldo -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Pemasukan</p>
-                    <p class="text-2xl font-bold text-emerald-600 mt-1">{{ $formatRupiah(totalPemasukan) }}</p>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div class="rounded-2xl border border-[#efd7e2] bg-white p-5 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#7d6272]">Total Pemasukan</p>
+                    </div>
+                    <p class="mt-2 text-2xl font-extrabold tracking-tight text-emerald-600">
+                        {{ $formatRupiah(totalPemasukan) }}
+                    </p>
                 </div>
-                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Pengeluaran</p>
-                    <p class="text-2xl font-bold text-rose-600 mt-1">{{ $formatRupiah(totalPengeluaran) }}</p>
+
+                <div class="rounded-2xl border border-[#efd7e2] bg-white p-5 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#7d6272]">Total Pengeluaran</p>
+                    </div>
+                    <p class="mt-2 text-2xl font-extrabold tracking-tight text-rose-600">
+                        {{ $formatRupiah(totalPengeluaran) }}
+                    </p>
                 </div>
-                <div class="bg-slate-900 text-white p-5 rounded-xl shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saldo Kas Saat Ini</p>
-                    <p class="text-2xl font-bold text-indigo-400 mt-1">{{ $formatRupiah(saldoAkhir) }}</p>
+
+                <div
+                    class="rounded-2xl bg-gradient-to-br from-[#360416] to-[#790d35] p-5 text-white shadow-lg shadow-[#4b061e]/25"
+                >
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#e7a9c3]">Saldo Kas Saat Ini</p>
+                    <p class="mt-2 text-2xl font-extrabold tracking-tight">{{ $formatRupiah(saldoAkhir) }}</p>
                 </div>
             </div>
 
             <!-- Form Input Transaksi -->
-            <form @submit.prevent="submit" class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <form
+                @submit.prevent="submit"
+                class="space-y-5 rounded-2xl border border-[#efd7e2] bg-[#fffafd] p-6 shadow-sm sm:p-8"
+            >
+                <h2 class="text-base font-bold text-[#321321]">Catat transaksi baru</h2>
+
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Transaksi</label>
-                        <select v-model="form.type" class="w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <label :class="label">Jenis Transaksi</label>
+                        <select v-model="form.type" :class="field">
                             <option value="income">Pemasukan</option>
                             <option value="expense">Pengeluaran</option>
                         </select>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                        <label :class="label">Kategori</label>
                         <input
                             v-model="form.category"
                             type="text"
                             placeholder="Contoh: Kas Bulanan / Konsumsi"
-                            class="w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            :class="field"
                             required
                         />
-                        <p v-if="form.errors.category" class="text-xs text-rose-600 mt-1">{{ form.errors.category }}</p>
+                        <p v-if="form.errors.category" :class="errorText">{{ form.errors.category }}</p>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
+                        <label :class="label">Nominal (Rp)</label>
                         <div class="relative">
-                            <span class="absolute left-3 top-2 text-xs font-semibold text-slate-400">Rp</span>
+                            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#a88b9b]">
+                                Rp
+                            </span>
                             <input
                                 :value="nominalDisplay"
                                 @input="onInputNominal"
                                 type="text"
                                 inputmode="numeric"
                                 placeholder="0"
-                                class="w-full pl-9 rounded-lg border-slate-300 text-sm font-semibold focus:border-indigo-500 focus:ring-indigo-500"
+                                :class="[field, 'pl-10 font-bold tabular-nums']"
                                 required
                             />
                         </div>
-                        <p v-if="form.errors.amount" class="text-xs text-rose-600 mt-1">{{ form.errors.amount }}</p>
+                        <p v-if="form.errors.amount" :class="errorText">{{ form.errors.amount }}</p>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Transaksi</label>
-                        <input
-                            v-model="form.transaction_date"
-                            type="date"
-                            class="w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
-                            required
-                        />
-                        <p v-if="form.errors.transaction_date" class="text-xs text-rose-600 mt-1">{{ form.errors.transaction_date }}</p>
+                        <label :class="label">Tanggal Transaksi</label>
+                        <input v-model="form.transaction_date" type="date" :class="field" required />
+                        <p v-if="form.errors.transaction_date" :class="errorText">{{ form.errors.transaction_date }}</p>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Detail</label>
+                        <label :class="label">Keterangan Detail</label>
                         <input
                             v-model="form.description"
                             type="text"
                             placeholder="Keterangan detail transaksi..."
-                            class="w-full rounded-lg border-slate-300 text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            :class="field"
                             required
                         />
-                        <p v-if="form.errors.description" class="text-xs text-rose-600 mt-1">{{ form.errors.description }}</p>
+                        <p v-if="form.errors.description" :class="errorText">{{ form.errors.description }}</p>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Bukti Nota / Struk (Opsional)</label>
+                        <label :class="label">Bukti Nota / Struk (Opsional)</label>
                         <input
                             type="file"
                             accept="image/*,.pdf"
                             @change="form.proof = $event.target.files[0]"
-                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200"
+                            :class="fileField"
                         />
-                        <p v-if="form.errors.proof" class="text-xs text-rose-600 mt-1">{{ form.errors.proof }}</p>
+                        <p v-if="form.errors.proof" :class="errorText">{{ form.errors.proof }}</p>
                     </div>
                 </div>
 
-                <div>
-                    <button
-                        type="submit"
-                        :disabled="form.processing"
-                        class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition disabled:opacity-50"
-                    >
-                        {{ form.processing ? 'Menyimpan...' : 'Simpan Transaksi' }}
-                    </button>
-                </div>
+                <button
+                    type="submit"
+                    :disabled="form.processing"
+                    class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-gradient-to-br from-[#a72c5b] to-[#790d35] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#4b061e]/25 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#4b061e]/30 active:translate-y-0 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                >
+                    {{ form.processing ? 'Menyimpan...' : 'Simpan Transaksi' }}
+                </button>
             </form>
 
             <!-- Daftar Riwayat Transaksi -->
-            <div class="space-y-3">
-                <div
-                    v-for="item in finances"
-                    :key="item.id"
-                    class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-4"
-                >
-                    <div>
-                        <span
-                            class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded"
-                            :class="item.type === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
-                        >
-                            {{ item.type === 'income' ? 'PEMASUKAN' : 'PENGELUARAN' }} • {{ item.category }}
-                        </span>
-                        <p class="text-base font-bold text-slate-900 mt-1">
-                            {{ $formatRupiah(item.amount) }} — <span class="font-medium text-slate-700">{{ item.description }}</span>
-                        </p>
-                        <p class="text-xs text-slate-400 mt-0.5">
-                            Tanggal: {{ $formatTanggal(item.transaction_date) }}
-                        </p>
-                    </div>
-
-                    <div class="flex items-center gap-3">
-                        <a
-                            v-if="item.proof_path"
-                            :href="`/storage/${item.proof_path}`"
-                            target="_blank"
-                            class="text-xs font-semibold text-indigo-600 hover:underline"
-                        >
-                            Lihat Bukti
-                        </a>
-                        <button
-                            @click="hapusTransaksi(item.id)"
-                            class="text-xs font-semibold text-rose-600 hover:text-rose-800"
-                        >
-                            Hapus
-                        </button>
-                    </div>
+            <div>
+                <div class="mb-3 flex items-center justify-between">
+                    <h2 class="text-base font-bold text-[#321321]">Riwayat transaksi</h2>
+                    <span class="rounded-full bg-[#f9e8ef] px-3 py-1 text-xs font-bold text-[#790d35]">
+                        {{ finances.length }} transaksi
+                    </span>
                 </div>
 
-                <div v-if="finances.length === 0" class="bg-white p-8 rounded-xl border border-dashed border-slate-300 text-center text-sm text-slate-400">
-                    Belum ada catatan transaksi kas.
+                <div class="space-y-3">
+                    <div
+                        v-for="item in finances"
+                        :key="item.id"
+                        class="flex items-center justify-between gap-4 rounded-2xl border border-[#efd7e2] bg-white p-4 shadow-sm transition hover:border-[#e3bfd0] hover:shadow-md hover:shadow-[#4b061e]/5 sm:p-5"
+                    >
+                        <div class="min-w-0">
+                            <span
+                                class="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide"
+                                :class="item.type === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
+                            >
+                                {{ item.type === 'income' ? 'Pemasukan' : 'Pengeluaran' }} • {{ item.category }}
+                            </span>
+                            <p class="mt-1.5 text-base font-extrabold text-[#321321]">
+                                {{ $formatRupiah(item.amount) }}
+                                <span class="font-medium text-[#7d6272]">— {{ item.description }}</span>
+                            </p>
+                            <p class="mt-0.5 text-xs text-[#a88b9b]">
+                                Tanggal: {{ $formatTanggal(item.transaction_date) }}
+                            </p>
+                        </div>
+
+                        <div class="flex shrink-0 items-center gap-2">
+                            <a
+                                v-if="item.proof_path"
+                                :href="`/storage/${item.proof_path}`"
+                                target="_blank"
+                                rel="noopener"
+                                class="rounded-lg border border-[#e3bfd0] px-3 py-2 text-xs font-bold text-[#790d35] transition hover:border-[#790d35] hover:bg-[#790d35] hover:text-white"
+                            >
+                                Lihat Bukti
+                            </a>
+                            <button
+                                @click="hapusTransaksi(item.id)"
+                                class="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 transition hover:border-rose-600 hover:bg-rose-600 hover:text-white"
+                            >
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        v-if="finances.length === 0"
+                        class="rounded-2xl border border-dashed border-[#e3c3d3] bg-white p-10 text-center text-sm text-[#7d6272]"
+                    >
+                        Belum ada catatan transaksi kas.
+                    </div>
                 </div>
             </div>
         </div>

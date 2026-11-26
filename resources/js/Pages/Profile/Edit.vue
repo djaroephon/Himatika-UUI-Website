@@ -20,18 +20,17 @@ defineProps({
 
     <AuthenticatedLayout>
         <template #header>
-            <h2
-                class="text-xl font-semibold leading-tight text-gray-800"
-            >
-                Profile
-            </h2>
+            <div>
+                <h2 class="text-xl font-extrabold leading-tight tracking-tight text-[#321321]">
+                    Profile
+                </h2>
+                <div class="mt-3 h-[3px] w-12 rounded-full bg-gradient-to-r from-[#790d35] to-[#e7a9c3]"></div>
+            </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-                <div
-                    class="bg-white p-4 shadow sm:rounded-lg sm:p-8"
-                >
+        <div class="bg-[#fffafd] py-12">
+            <div class="mx-auto max-w-4xl space-y-6 px-4 sm:px-6 lg:px-8">
+                <div class="rounded-2xl border border-[#efd7e2] bg-white p-5 shadow-sm sm:p-8">
                     <UpdateProfileInformationForm
                         :must-verify-email="mustVerifyEmail"
                         :status="status"
@@ -39,15 +38,11 @@ defineProps({
                     />
                 </div>
 
-                <div
-                    class="bg-white p-4 shadow sm:rounded-lg sm:p-8"
-                >
+                <div class="rounded-2xl border border-[#efd7e2] bg-white p-5 shadow-sm sm:p-8">
                     <UpdatePasswordForm class="max-w-xl" />
                 </div>
 
-                <div
-                    class="bg-white p-4 shadow sm:rounded-lg sm:p-8"
-                >
+                <div class="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm sm:p-8">
                     <DeleteUserForm class="max-w-xl" />
                 </div>
             </div>

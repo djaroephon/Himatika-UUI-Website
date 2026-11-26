@@ -23,46 +23,109 @@ const remove = (id) => {
         router.delete(route('kadiv.cms.galleries.destroy', id), { preserveScroll: true });
     }
 };
+
+const field =
+    'w-full rounded-xl border border-[#e9cbd9] bg-white px-3.5 py-2.5 text-sm text-[#321321] placeholder:text-[#b59aa9] ' +
+    'transition focus:border-[#a72c5b] focus:outline-none focus:ring-4 focus:ring-[#a72c5b]/15';
+
+const label = 'mb-1.5 block text-xs font-bold text-[#321321]';
+
+const fileField =
+    'w-full cursor-pointer rounded-xl border border-dashed border-[#e3bfd0] bg-white p-2 text-xs text-[#7d6272] ' +
+    'transition hover:border-[#a72c5b] focus:outline-none focus:ring-4 focus:ring-[#a72c5b]/15 ' +
+    'file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#f9e8ef] file:px-3.5 file:py-2 ' +
+    'file:text-xs file:font-bold file:text-[#790d35] hover:file:bg-[#f3d3e1]';
 </script>
 
 <template>
     <Head title="CMS Galeri" />
     <DashboardLayout>
-        <h1 class="text-2xl font-bold text-slate-900 mb-6">CMS Galeri Dokumentasi (Kominfo)</h1>
+        <div class="mb-8">
+            <h1 class="text-2xl font-extrabold tracking-tight text-[#321321]">CMS Galeri Dokumentasi</h1>
+            <p class="mt-1 text-sm text-[#7d6272]">Kelola foto kegiatan HIMATIKA yang tampil di halaman publik (Kominfo).</p>
+            <div class="mt-4 h-[3px] w-14 rounded-full bg-gradient-to-r from-[#790d35] to-[#e7a9c3]"></div>
+        </div>
 
-        <form @submit.prevent="submit" class="bg-white p-6 rounded-xl border border-slate-200 mb-8 space-y-4">
-            <div class="grid sm:grid-cols-3 gap-4">
+        <form
+            @submit.prevent="submit"
+            class="mb-10 space-y-5 rounded-2xl border border-[#efd7e2] bg-[#fffafd] p-6 shadow-sm sm:p-8"
+        >
+            <h2 class="text-base font-bold text-[#321321]">Upload foto baru</h2>
+
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Judul Foto</label>
-                    <input v-model="form.title" type="text" required class="w-full rounded-lg border-slate-300 text-sm" />
+                    <label :class="label">Judul Foto</label>
+                    <input v-model="form.title" type="text" required :class="field" />
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Tanggal Kegiatan</label>
-                    <input v-model="form.event_date" type="date" class="w-full rounded-lg border-slate-300 text-sm" />
+                    <label :class="label">Tanggal Kegiatan</label>
+                    <input v-model="form.event_date" type="date" :class="field" />
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">File Foto (JPG/PNG/WEBP, Max 3MB)</label>
-                    <input @input="form.image = $event.target.files[0]" type="file" accept="image/*" required class="w-full text-xs text-slate-600" />
-                    <p v-if="form.errors.image" class="text-xs text-rose-600 mt-1">{{ form.errors.image }}</p>
+                    <label :class="label">File Foto (JPG/PNG/WEBP, Max 3MB)</label>
+                    <input
+                        @input="form.image = $event.target.files[0]"
+                        type="file"
+                        accept="image/*"
+                        required
+                        :class="fileField"
+                    />
+                    <p v-if="form.errors.image" class="mt-1.5 text-xs font-medium text-rose-600">{{ form.errors.image }}</p>
                 </div>
             </div>
+
             <div>
-                <label class="block text-xs font-medium text-slate-700 mb-1">Caption Singkat</label>
-                <input v-model="form.caption" type="text" class="w-full rounded-lg border-slate-300 text-sm" />
+                <label :class="label">Caption Singkat</label>
+                <input v-model="form.caption" type="text" :class="field" />
             </div>
-            <button type="submit" :disabled="form.processing" class="px-5 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-lg">
-                Upload Foto Galeri
+
+            <button
+                type="submit"
+                :disabled="form.processing"
+                class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-gradient-to-br from-[#a72c5b] to-[#790d35] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#4b061e]/25 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#4b061e]/30 active:translate-y-0 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+            >
+                {{ form.processing ? 'Mengunggah...' : 'Upload Foto Galeri' }}
             </button>
         </form>
 
-        <div class="grid sm:grid-cols-3 gap-4">
-            <div v-for="g in galleries" :key="g.id" class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                <img :src="`/storage/${g.image_path}`" :alt="g.title" class="w-full h-40 object-cover" />
-                <div class="p-3 flex justify-between items-center">
-                    <p class="font-bold text-xs text-slate-800 truncate">{{ g.title }}</p>
-                    <button @click="remove(g.id)" class="text-xs text-rose-600 font-semibold">Hapus</button>
+        <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-base font-bold text-[#321321]">Koleksi foto</h2>
+            <span class="rounded-full bg-[#f9e8ef] px-3 py-1 text-xs font-bold text-[#790d35]">
+                {{ galleries?.length ?? 0 }} foto
+            </span>
+        </div>
+
+        <div v-if="galleries?.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+                v-for="g in galleries"
+                :key="g.id"
+                class="group overflow-hidden rounded-2xl border border-[#efd7e2] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#e3bfd0] hover:shadow-xl hover:shadow-[#4b061e]/10"
+            >
+                <div class="aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#6d1539] to-[#d18ba8]">
+                    <img
+                        :src="`/storage/${g.image_path}`"
+                        :alt="g.title"
+                        loading="lazy"
+                        class="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                    />
+                </div>
+                <div class="flex items-center justify-between gap-3 p-4">
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-bold text-[#321321]">{{ g.title }}</p>
+                        <p v-if="g.caption" class="mt-0.5 truncate text-xs text-[#7d6272]">{{ g.caption }}</p>
+                    </div>
+                    <button
+                        @click="remove(g.id)"
+                        class="shrink-0 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-600 transition hover:border-rose-600 hover:bg-rose-600 hover:text-white"
+                    >
+                        Hapus
+                    </button>
                 </div>
             </div>
         </div>
+
+        <p v-else class="rounded-2xl border border-dashed border-[#e3c3d3] p-10 text-center text-sm text-[#7d6272]">
+            Belum ada foto di galeri.
+        </p>
     </DashboardLayout>
 </template>
