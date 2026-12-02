@@ -1,4 +1,3 @@
-// create_posts_table.php
 <?php
 
 use Illuminate\Database\Migrations\Migration;

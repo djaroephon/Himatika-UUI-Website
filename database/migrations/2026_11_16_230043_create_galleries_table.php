@@ -1,4 +1,3 @@
-// create_galleries_table.php
 <?php
 
 use Illuminate\Database\Migrations\Migration;

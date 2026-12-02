@@ -13,34 +13,40 @@ class DummyFeedSeeder extends Seeder
 {
     public function run(): void
     {
-        // User Mahasiswa Dummy
-        $mahasiswa = User::create([
+        // User Anggota Dummy
+        $mahasiswa = User::firstOrNew(['nim' => '240101002']);
+        $mahasiswa->forceFill([
             'name' => 'Budi Pratama',
-            'nim' => '240101002',
             'email' => 'budi@student.himatika.test',
             'password' => Hash::make('password'),
-            'role' => 'mahasiswa',
-        ]);
+            'role' => 'anggota',
+            'must_change_pass' => false,
+        ])->save();
 
         $admin = User::first();
 
         if ($admin) {
             // Post Dummy
-            $post = Post::create([
-                'user_id' => $mahasiswa->id,
-                'content' => 'Ada yang punya rekomendasi tempat belajar Laravel + Inertia Vue yang asik ga lek? Lagi garap project himpunan nih!',
-                'status' => 'published',
-            ]);
+            $post = Post::firstOrCreate(
+                ['slug' => 'rekomendasi-belajar-laravel-inertia-vue'],
+                [
+                    'author_id' => $mahasiswa->id,
+                    'title' => 'Rekomendasi Belajar Laravel + Inertia Vue',
+                    'category' => 'artikel',
+                    'content' => 'Ada yang punya rekomendasi tempat belajar Laravel + Inertia Vue yang asik ga lek? Lagi garap project himpunan nih!',
+                    'is_published' => true,
+                ]
+            );
 
             // Comment Dummy
-            Comment::create([
+            Comment::firstOrCreate([
                 'post_id' => $post->id,
                 'user_id' => $admin->id,
                 'comment' => 'Semangat bro! Coba cek dokumentasi resmi Laravel Breeze + Inertia, udah lengkap banget.',
             ]);
 
             // Like Dummy
-            Like::create([
+            Like::firstOrCreate([
                 'post_id' => $post->id,
                 'user_id' => $admin->id,
             ]);

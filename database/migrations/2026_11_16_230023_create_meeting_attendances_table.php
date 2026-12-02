@@ -1,4 +1,3 @@
-// create_meeting_attendances_table.php
 <?php
 
 use Illuminate\Database\Migrations\Migration;
